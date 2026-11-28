@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FarmGuide - Smart Farming. Better Decisions.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf9f4;
+    --surface: #ffffff;
+    --surface-2: #f5f4ef;
+    --surface-3: #e9e8e3;
+    --border: #efeee9;
+    --primary: #1b5e20;
+    --primary-2: #1b6d24;
+    --primary-dark: #00450d;
+    --accent: #a0f399;
+    --text: #1b1c19;
+    --muted: #41493e;
+    --muted-2: #717a6d;
+    --cta: #ffdfa0;
+    --radius-xl: 32px;
+    --shadow-card: 0 1px 2px rgba(0,0,0,0.05);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 { font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif; font-weight: 700; }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+
+  .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+  section { position: relative; padding: 40px 0; overflow: hidden; }
+
+  /* ---------- Shared components ---------- */
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 4px 16px; border-radius: 9999px;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.65px; text-transform: uppercase;
+    color: var(--primary-dark); background: rgba(160,243,153,0.6);
+    box-shadow: var(--shadow-card);
+  }
+  .pill-sm { font-size: 11px; letter-spacing: 0.44px; font-weight: 600; text-transform: none; padding: 4px 16px; background: var(--accent); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--primary-2); display: inline-block; }
+  .eyebrow {
+    font-size: 13px; font-weight: 700; letter-spacing: 0.65px; text-transform: uppercase;
+    color: var(--primary-2); text-align: center; margin-bottom: 4px;
+  }
+  .eyebrow-left { text-align: left; }
+  .section-title {
+    font-size: 32px; line-height: 40px; letter-spacing: -0.8px; text-align: center; color: var(--text);
+  }
+  .section-sub {
+    font-size: 16px; line-height: 24px; color: var(--muted); text-align: center; max-width: 672px; margin: 12px auto 0;
+  }
+  .section-head { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 672px; margin: 0 auto 40px; text-align: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 52px; padding: 16px 24px; border-radius: 9999px; border: 0; cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: 0.15px;
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    text-decoration: none;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 8px 24px -4px rgba(27,94,32,0.35); }
+  .btn-white { background: #fff; color: var(--primary); box-shadow: var(--shadow-card); }
+  .btn-cta { background: var(--cta); color: #261a00; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1); }
+  .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; backdrop-filter: blur(4px); }
+  .btn-sm { min-height: 40px; padding: 8px 16px; font-size: 13px; letter-spacing: 0.26px; font-weight: 600; }
+  .btn-muted { background: var(--surface-3); color: var(--text); font-size: 13px; letter-spacing: 0.26px; min-height: 48px; padding: 14px 24px; font-weight: 600; }
+  .btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+  .chip {
+    display: inline-flex; align-items: center; padding: 4px 16px; border-radius: 9999px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.44px; background: var(--surface-3); color: var(--text);
+    white-space: nowrap;
+  }
+  .chip-green { background: rgba(160,243,153,0.5); color: #1b5e20; font-weight: 500; }
+  .chip-active { background: var(--primary); color: #fff; }
+
+  .card {
+    background: #fff; border-radius: var(--radius-xl); padding: 24px;
+    box-shadow: var(--shadow-card); display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+  }
+  .icon-circle {
+    width: 48px; height: 48px; border-radius: 50%; background: var(--accent);
+    display: inline-flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+  }
+  .icon-circle-sm { width: 40px; height: 40px; font-size: 18px; }
+  .icon-circle-xs { width: 28px; height: 28px; font-size: 13px; }
+  .card h3 { font-size: 18px; line-height: 26px; color: var(--text); }
+  .card p { font-size: 16px; line-height: 26px; color: var(--muted); }
+  .card-footer { border-top: 1px solid var(--border); padding-top: 16px; font-size: 13px; font-weight: 600; color: var(--primary-2); display: flex; align-items: center; gap: 4px; }
+
+  /* Image placeholders (see notes: Figma asset URLs must be exported and placed here) */
+  .ph {
+    position: relative; width: 100%; height: 100%; min-height: 240px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    color: rgba(255,255,255,0.85); font-size: 14px; padding: 24px;
+  }
+  .ph-hero { background: linear-gradient(160deg, #6f9f4a 0%, #a6c86b 35%, #2e6b2c 75%, #1b5e20 100%); }
+  .ph-leaf { background: radial-gradient(circle at 40% 40%, #7aa84d 0%, #2f5a22 60%, #1b3d17 100%); }
+  .ph-farmer { background: linear-gradient(180deg, #8fb8d6 0%, #7ba75a 45%, #3e7a2d 100%); }
+
+  .overlay { position: absolute; background: rgba(255,255,255,0.95); backdrop-filter: blur(12px); border-radius: 16px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1); }
+
+  /* ---------- 1. Hero ---------- */
+  .hero-grid {
+    display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 40px; align-items: center;
+  }
+  .hero-copy { grid-column: 1 / span 7; display: flex; flex-direction: column; gap: 24px; }
+  .hero-copy h1 { font-size: 48px; line-height: 52.8px; letter-spacing: -1.2px; color: var(--text); }
+  .hero-copy h1 .green { color: var(--primary-2); }
+  .lead { font-size: 18px; line-height: 29.25px; color: var(--muted); max-width: 672px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 16px; }
+  .trust-row { display: flex; gap: 8px; margin-top: 8px; }
+  .trust {
+    flex: 1; display: flex; align-items: center; gap: 8px; padding: 8px;
+    background: var(--surface-2); box-shadow: var(--shadow-card); min-width: 0;
+  }
+  .trust-ic {
+    width: 40px; height: 40px; border-radius: 50%; background: #fff; box-shadow: var(--shadow-card);
+    display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+  }
+  .trust strong { display: block; font-size: 13px; font-weight: 600; color: var(--text); line-height: 18px; }
+  .trust small { display: block; font-size: 11px; font-weight: 700; color: var(--muted); line-height: 16px; }
+
+  .hero-visual {
+    grid-column: 8 / span 5; position: relative; height: 540px; border-radius: 32px; overflow: hidden;
+    background: #fff; box-shadow: 0 20px 50px -12px rgba(27,94,32,0.18);
+  }
+  .hero-visual .ph-hero { position: absolute; inset: 0; }
+  .weather-card { top: 24px; right: 24px; width: 240px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .weather-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.27px; }
+  .weather-head span.loc { color: var(--primary-2); font-weight: 600; letter-spacing: 0.44px; }
+  .weather-temp { display: flex; align-items: baseline; gap: 8px; }
+  .weather-temp b { font-family: 'Outfit', sans-serif; font-size: 24px; color: var(--text); }
+  .weather-temp span { font-size: 14px; color: var(--muted); }
+  .weather-meta { display: flex; gap: 4px; background: var(--surface-2); padding: 3px 8px 4px; border-radius: 6px; font-size: 11px; color: var(--muted); }
+  .weather-meta b { color: var(--text); font-weight: 600; }
+  .weather-meta div { flex: 1; }
+  .advisory { bottom: 24px; left: 24px; max-width: 320px; padding: 16px; display: flex; gap: 8px; align-items: flex-start; }
+  .advisory h4 { font-size: 13px; color: var(--primary-dark); letter-spacing: 0.26px; margin-bottom: 4px; }
+  .advisory p { font-size: 14px; line-height: 19.25px; color: var(--text); }
+
+  /* ---------- 2. Quick assistance ---------- */
+  .assistant { background: var(--surface-2); }
+  .assistant-card {
+    background: #fff; border-radius: var(--radius-xl); padding: 40px; display: flex; flex-direction: column;
+    gap: 16px; align-items: center; box-shadow: 0 16px 36px -6px rgba(27,94,32,0.1);
+  }
+  .assistant-head { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 672px; text-align: center; }
+  .assistant-head h2 { font-size: 32px; line-height: 40px; letter-spacing: -0.8px; }
+  .assistant-head p { font-size: 16px; line-height: 24px; color: var(--muted); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
+  .textarea-box {
+    width: 100%; background: var(--bg); border-radius: 16px; padding: 16px;
+    display: flex; flex-direction: column; gap: 8px;
+    box-shadow: inset 0 2px 4px 0 rgba(0,0,0,0.05);
+  }
+  .textarea-box .placeholder { min-height: 96px; font-size: 16px; line-height: 24px; color: var(--muted-2); padding: 4px; }
+  .textarea-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 8px; }
+  .textarea-foot .note { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.44px; }
+  .lang-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+  .lang-bar .label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.55px; text-transform: uppercase; }
+  .lang {
+    padding: 4px 16px; border-radius: 9999px; font-size: 11px; font-weight: 700; letter-spacing: 0.44px;
+    background: var(--surface-2); color: var(--text);
+  }
+  .lang.active { background: var(--accent); color: var(--primary-dark); }
+  .queries { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: center; }
+  .queries .label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.44px; margin-right: 4px; }
+  .query {
+    padding: 4px 8px; border-radius: 9999px; font-size: 14px; color: var(--text);
+    background: rgba(233,232,227,0.6);
+  }
+
+  /* ---------- 3. How it works ---------- */
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px; }
+  .step { border-radius: var(--radius-xl); }
+  .step-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .step-num { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 32px; line-height: 40px; color: #7fd672; }
+  .step h3 { font-size: 20px; line-height: 28px; padding-top: 12px; color: var(--text); }
+  .step p { font-size: 16px; line-height: 26px; color: var(--muted); padding-top: 4px; }
+  .step-foot { border-top: 1px solid var(--surface-2); padding-top: 17px; font-size: 11px; font-weight: 600; color: var(--primary-dark); letter-spacing: 0.44px; }
+
+  /* ---------- 4. Features ---------- */
+  .features { background: var(--surface-2); }
+  .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px; }
+  .feature-grid .card { gap: 26px; }
+  .feature-grid .card h3 { padding-top: 12px; font-size: 18px; }
+  .feature-grid .card p { font-size: 16px; line-height: 26px; }
+  .feature-tag { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--primary-2); letter-spacing: 0.26px; }
+
+  /* ---------- 5. Weather & spraying ---------- */
+  .weather-section-grid {
+    display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 40px; align-items: center;
+  }
+  .weather-left { grid-column: 1 / span 6; display: flex; flex-direction: column; gap: 16px; }
+  .weather-left h2 { font-size: 32px; line-height: 40px; letter-spacing: -0.8px; color: var(--text); }
+  .weather-left > p { font-size: 18px; line-height: 29.25px; color: var(--muted); }
+  .bullets { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+  .bullet { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 500; color: var(--text); }
+  .weather-dash {
+    grid-column: 7 / span 6; background: #fff; border-radius: var(--radius-xl); padding: 40px;
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+  }
+  .dash-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 17px; border-bottom: 1px solid var(--border); }
+  .dash-head .eyebrow { text-align: left; font-size: 11px; letter-spacing: 0.55px; margin: 0; }
+  .dash-head h3 { font-size: 20px; line-height: 28px; color: var(--text); }
+  .live { background: rgba(160,243,153,0.5); border-radius: 9999px; padding: 4px 16px; font-size: 11px; font-weight: 600; color: var(--primary-dark); display: flex; align-items: center; gap: 6px; }
+  .temp-row { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; }
+  .temp-main { display: flex; align-items: center; gap: 16px; }
+  .temp-icon { width: 64px; height: 64px; border-radius: 50%; background: rgba(255,223,160,0.3); display: flex; align-items: center; justify-content: center; font-size: 30px; }
+  .temp-main b { font-family: 'Outfit', sans-serif; font-size: 44px; line-height: 44px; color: var(--text); display: block; }
+  .temp-main span { font-size: 14px; color: var(--muted); }
+  .soil { text-align: right; }
+  .soil .k { font-size: 13px; font-weight: 600; color: var(--primary-2); }
+  .soil .v { font-size: 14px; font-weight: 500; color: var(--text); }
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px 0 24px; }
+  .metric { background: var(--surface-2); padding: 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .metric .mi { font-size: 16px; }
+  .metric .ml { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.44px; }
+  .metric .mv { font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 700; color: var(--text); }
+  .safe-banner { background: rgba(160,243,153,0.4); padding: 16px; display: flex; gap: 8px; align-items: flex-start; }
+  .safe-banner .si { font-size: 18px; }
+  .safe-banner h4 { font-size: 13px; color: #1b5e20; letter-spacing: 0.26px; margin-bottom: 4px; }
+  .safe-banner p { font-size: 14px; line-height: 19.25px; color: var(--muted); }
+
+  /* ---------- 6. Crop health photo ---------- */
+  .diag-grid { display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 40px; align-items: center; }
+  .diag-visual {
+    grid-column: 1 / span 6; position: relative; height: 460px; border-radius: var(--radius-xl); overflow: hidden;
+    background: #fff; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+  }
+  .diag-visual .ph-leaf { position: absolute; inset: 0; }
+  .detect-box {
+    position: absolute; left: 25%; top: 25%; width: 40%; height: 40%;
+    border: 2px solid var(--accent); background: rgba(160,243,153,0.2); border-radius: 24px;
+    padding: 8px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .detect-tag { align-self: flex-start; background: #00450d; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; }
+  .detect-label { align-self: flex-start; background: rgba(255,255,255,0.9); border-radius: 16px; padding: 4px 8px; font-size: 11px; font-weight: 600; color: var(--primary-dark); line-height: 16.5px; }
+  .diag-bar { left: 16px; right: 16px; bottom: 16px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; border-radius: 16px; }
+  .diag-bar .lbl { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--text); letter-spacing: 0.44px; }
+  .diag-bar .active-scan { background: var(--accent); color: var(--primary-dark); font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 9999px; }
+  .diag-copy { grid-column: 7 / span 6; display: flex; flex-direction: column; gap: 16px; }
+  .diag-copy h2 { font-size: 32px; line-height: 40px; letter-spacing: -0.8px; }
+  .diag-copy > p { font-size: 18px; line-height: 29.25px; color: var(--muted); }
+  .upload-card { background: #fff; box-shadow: var(--shadow-card); border-radius: var(--radius-xl); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .upload-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .upload-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .upload-card .hint { font-size: 14px; line-height: 20px; color: var(--muted-2); }
+
+  /* ---------- 7. Multilingual voice ---------- */
+  .voice-grid { display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 40px; align-items: center; }
+  .voice-copy { grid-column: 1 / span 7; display: flex; flex-direction: column; gap: 16px; }
+  .voice-copy h2 { font-size: 32px; line-height: 40px; letter-spacing: -0.8px; }
+  .voice-copy > p { font-size: 18px; line-height: 29.25px; color: var(--muted); }
+  .voice-card { background: var(--surface-2); border-radius: var(--radius-xl); padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--shadow-card); }
+  .voice-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bubble { background: #fff; border-radius: 16px; padding: 16px; display: flex; gap: 8px; align-items: flex-start; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
+  .bubble .mic { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
+  .bubble .who { font-size: 11px; font-weight: 600; color: var(--primary-2); letter-spacing: 0.44px; }
+  .bubble .q { font-size: 16px; font-weight: 500; color: var(--text); line-height: 24px; margin-top: 4px; }
+  .bubble .tr { font-size: 14px; font-style: italic; color: var(--muted); margin-top: 2px; }
+  .wave-row { background: #fff; border-radius: 9999px; padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .wave { display: flex; align-items: center; gap: 6px; height: 24px; }
+  .wave i { display: block; width: 4px; border-radius: 9999px; background: var(--primary-2); }
+  .voice-media { grid-column: 8 / span 5; position: relative; height: 480px; border-radius: var(--radius-xl); overflow: hidden; background: #fff; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1); }
+  .voice-media .ph-farmer { position: absolute; inset: 0; }
+  .voice-media .grad { position: absolute; inset: 0; background: linear-gradient(to top, rgba(27,94,32,0.7), rgba(27,94,32,0)); }
+  .voice-media .caption { position: absolute; left: 24px; right: 24px; bottom: 24px; color: #fff; display: flex; flex-direction: column; gap: 4px; }
+  .voice-media .caption .badge { align-self: flex-start; background: rgba(255,255,255,0.2); backdrop-filter: blur(4px); padding: 2px 8px; border-radius: 9999px; font-size: 12px; font-weight: 600; }
+  .voice-media .caption h4 { font-size: 20px; line-height: 28px; }
+  .voice-media .caption p { font-size: 14px; line-height: 20px; color: rgba(255,255,255,0.9); }
+
+  /* ---------- 8. Guidance preview ---------- */
+  .preview { background: var(--surface-2); }
+  .preview-wrap { max-width: 896px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; align-items: center; }
+  .qa-card { background: #fff; border-radius: var(--radius-xl); padding: 40px; display: flex; flex-direction: column; gap: 16px; width: 100%; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1); }
+  .qa-head { background: var(--surface-2); padding: 16px; display: flex; gap: 8px; align-items: flex-start; border-radius: 16px; }
+  .qa-head .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .qa-meta { font-size: 11px; font-weight: 700; color: var(--primary-2); letter-spacing: 0.275px; text-transform: uppercase; }
+  .qa-meta .muted { color: var(--muted); letter-spacing: 0.44px; text-transform: none; }
+  .qa-q { font-family: 'Outfit', sans-serif; font-size: 18px; line-height: 26px; color: var(--text); font-weight: 700; margin-top: 4px; }
+  .qa-body { display: flex; flex-direction: column; gap: 16px; padding-top: 4px; }
+  .qa-block h5 { font-size: 15px; font-weight: 700; color: var(--primary-dark); margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
+  .qa-block p { font-size: 16px; line-height: 26px; color: var(--text); padding-left: 28px; }
+  .qa-list { padding-left: 28px; display: flex; flex-direction: column; gap: 4px; list-style: none; }
+  .qa-list li { display: flex; gap: 8px; font-size: 16px; line-height: 24px; color: var(--text); }
+  .qa-list li::before { content: "✓"; color: var(--primary-2); font-weight: 700; }
+  .qa-note { background: rgba(160,243,153,0.4); padding: 16px; border-radius: 16px; display: flex; gap: 8px; }
+  .qa-note h5 { font-size: 13px; color: var(--primary-dark); margin-bottom: 3px; }
+  .qa-note p { font-size: 14px; line-height: 22.75px; color: var(--muted); }
+  .qa-disclaimer { font-size: 12px; line-height: 18px; color: var(--muted-2); padding-left: 4px; display: flex; gap: 4px; }
+  .qa-footer { border-top: 1px solid var(--border); padding-top: 8px; display: flex; justify-content: flex-end; }
+
+  /* ---------- 9. Trust ---------- */
+  .trust-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; }
+  .trust-card { background: #fff; border-radius: 0; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; box-shadow: var(--shadow-card); }
+  .trust-card h3 { font-size: 18px; line-height: 26px; color: var(--text); }
+  .trust-card p { font-size: 14px; line-height: 22.75px; color: var(--muted); }
+  .trust-card .tag { font-size: 11px; font-weight: 600; color: var(--primary-2); letter-spacing: 0.44px; margin-top: 16px; padding-top: 0; }
+
+  /* ---------- 10. Final CTA + form ---------- */
+  .cta-final { background: var(--primary); color: #fff; text-align: center; padding: 40px 0 56px; }
+  .cta-final::before, .cta-final::after {
+    content: ""; position: absolute; width: 384px; height: 384px; border-radius: 50%; filter: blur(64px); pointer-events: none;
+  }
+  .cta-final::before { background: rgba(27,109,36,0.3); right: -96px; top: -96px; }
+  .cta-final::after { background: rgba(163,246,156,0.1); left: -96px; bottom: -96px; }
+  .cta-inner { position: relative; z-index: 1; max-width: 896px; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .brand-badge { width: 64px; height: 64px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1); font-size: 28px; }
+  .cta-final h2 { font-size: 48px; line-height: 56px; letter-spacing: -1.2px; }
+  .cta-final > .cta-inner > p { font-size: 18px; line-height: 29.25px; color: rgba(255,255,255,0.9); max-width: 576px; }
+  .cta-buttons { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; padding-top: 4px; }
+  .cta-tagline { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.75); letter-spacing: 0.55px; text-transform: uppercase; padding-top: 4px; }
+
+  .lead-form {
+    width: 100%; max-width: 560px; background: #fff; color: var(--text); border-radius: var(--radius-xl);
+    padding: 32px; text-align: left; display: flex; flex-direction: column; gap: 16px;
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15), 0 8px 10px -6px rgba(0,0,0,0.1);
+  }
+  .lead-form h3 { font-size: 22px; line-height: 30px; color: var(--primary-dark); }
+  .lead-form .form-sub { font-size: 14px; color: var(--muted); margin-top: -8px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .field input {
+    font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; color: var(--text);
+    padding: 14px 16px; border-radius: 14px; border: 1px solid var(--surface-3); background: var(--bg); outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .field input:focus { border-color: var(--primary-2); box-shadow: 0 0 0 3px rgba(160,243,153,0.6); }
+  .field .err { font-size: 12px; color: #b3261e; display: none; }
+  .field.invalid input { border-color: #b3261e; }
+  .field.invalid .err { display: block; }
+  .lead-form .btn { width: 100%; }
+  .form-status { font-size: 14px; font-weight: 600; text-align: center; min-height: 20px; }
+  .form-status.ok { color: var(--primary-2); }
+  .form-status.bad { color: #b3261e; }
+
+  /* ---------- Entry / lead form (top of page) ---------- */
+  .entry { background: var(--surface-2); padding: 56px 0; }
+  .entry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .entry-copy { display: flex; flex-direction: column; gap: 20px; }
+  .entry-copy h1 { font-size: 44px; line-height: 1.15; letter-spacing: -1px; color: var(--text); }
+  .entry .lead-form { max-width: none; width: 100%; }
+  @media (max-width: 900px) {
+    .entry-grid { grid-template-columns: 1fr; gap: 28px; }
+    .entry-copy h1 { font-size: 34px; }
+  }
+
+  /* ---------- Lead gate: details first, site opens after submit ---------- */
+  .lead-top { background: var(--surface-2); padding: 56px 0; }
+  .lead-top-inner { display: flex; justify-content: center; }
+  .lead-top .lead-form { box-shadow: 0 10px 30px -8px rgba(27,94,32,0.2); border: 1px solid var(--border); }
+  .lead-title { display: flex; flex-direction: column; gap: 8px; }
+  .lead-title h3 { font-size: 26px; line-height: 34px; }
+  .lead-title .form-sub { margin-top: 0; }
+  .lead-form label { font-size: 14px; font-weight: 700; color: var(--text); }
+  .req { color: #b3261e; }
+  .site-hidden { display: none !important; }
+
+  /* ---------- Footer ---------- */
+  footer { padding: 24px 0 40px; text-align: center; font-size: 12px; color: var(--muted-2); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1100px) {
+    .hero-copy { grid-column: 1 / -1; }
+    .hero-visual { grid-column: 1 / -1; height: 460px; }
+    .hero-copy h1 { font-size: 40px; line-height: 46px; }
+    .weather-left, .weather-dash, .diag-visual, .diag-copy, .voice-copy, .voice-media { grid-column: 1 / -1; }
+    .voice-media { height: 420px; }
+    .trust-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .feature-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  }
+  @media (max-width: 780px) {
+    .container { padding: 0 16px; }
+    section { padding: 32px 0; }
+    .hero-copy h1 { font-size: 34px; line-height: 40px; letter-spacing: -0.8px; }
+    .hero-visual { height: 420px; }
+    .trust-row { flex-direction: column; }
+    .weather-card { width: 200px; right: 12px; top: 12px; }
+    .advisory { left: 12px; right: 12px; bottom: 12px; max-width: none; }
+    .section-title, .assistant-head h2, .weather-left h2, .diag-copy h2, .voice-copy h2 { font-size: 26px; line-height: 34px; }
+    .assistant-card, .weather-dash, .qa-card { padding: 24px; }
+    .steps, .feature-grid, .trust-grid { grid-template-columns: 1fr; }
+    .diag-visual { height: 340px; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .cta-final h2 { font-size: 34px; line-height: 40px; letter-spacing: -0.8px; }
+    .lead { font-size: 16px; line-height: 26px; }
+    .lead-form { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== 0. ENTRY / LEAD FORM (first on page) ===================== -->
+<section class="entry" id="get-started">
+  <div class="container entry-grid">
+    <div class="entry-copy">
+      <span class="pill"><span class="dot"></span>Smart Farming. Better Decisions.</span>
+      <h1>Welcome to FarmGuide</h1>
+      <p class="lead">Enter your name, current location, and phone number to get started with farm guidance in your language.</p>
+    </div>
+
+    <div class="lead-form" id="leadForm">
+      <h3>Get started with FarmGuide</h3>
+      <p class="form-sub">Share your details and our team will reach out to you.</p>
+
+      <div class="field" id="field-name">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" placeholder="Your full name" required>
+        <span class="err">Please enter your name.</span>
+      </div>
+
+      <div class="field" id="field-location">
+        <label for="currentLocation">Current location</label>
+        <input id="currentLocation" name="currentLocation" type="text" autocomplete="address-level2" placeholder="Village, district, state" required>
+        <span class="err">Please enter your current location.</span>
+      </div>
+
+      <div class="field" id="field-phone">
+        <label for="phone">Phone number</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="e.g. 98765 43210" required>
+        <span class="err">Please enter a valid phone number.</span>
+      </div>
+
+      <button type="button" class="btn btn-cta" id="submitBtn">Submit &rarr;</button>
+      <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<main id="site" class="site-hidden">
+
+<!-- ===================== 1. HERO ===================== -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="pill"><span class="dot"></span>Smart Farming. Better Decisions.</span>
+      <h1>Your Farm Deserves the <span class="green">Right</span><br><span class="green">Guidance.</span></h1>
+      <p class="lead">From choosing the right fertilizer to understanding crop problems and checking the weather before spraying, FarmGuide helps you make confident decisions for your farm.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#assistant">Ask Your Farm &rarr;</a>
+        <a class="btn btn-white" href="#features">Explore Features &rarr;</a>
+      </div>
+      <div class="trust-row">
+        <div class="trust">
+          <div class="trust-ic">&#128488;</div>
+          <div><strong>Ask in Your Language</strong><small>Tamil, Telugu, Hindi &amp; more</small></div>
+        </div>
+        <div class="trust">
+          <div class="trust-ic">&#128247;</div>
+          <div><strong>Photo-Based Support</strong><small>Instant leaf &amp; crop analysis</small></div>
+        </div>
+        <div class="trust">
+          <div class="trust-ic">&#9729;&#65039;</div>
+          <div><strong>Weather Awareness</strong><small>Wind &amp; rain spraying safety</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="ph ph-hero">Hero image: export from Figma (node 2:57) and place here</div>
+      <div class="overlay weather-card">
+        <div class="weather-head">
+          <span>&#9728;&#65039; TODAY'S WEATHER</span>
+          <span class="loc">Pollachi, TN</span>
+        </div>
+        <div class="weather-temp"><b>29&deg;C</b><span>Partly Cloudy</span></div>
+        <div class="weather-meta">
+          <div>Hum: <b>72%</b></div>
+          <div>Wind: <b>8 km/h</b></div>
+        </div>
+      </div>
+      <div class="overlay advisory">
+        <div class="icon-circle icon-circle-xs" style="background:#a0f399;">&#127807;</div>
+        <div>
+          <h4>Farming Advisory</h4>
+          <p>Optimal for nutrient check. Avoid foliar spray after 2 PM due to wind gusts.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. QUICK FARMING ASSISTANCE ===================== -->
+<section class="assistant" id="assistant">
+  <div class="container">
+    <div class="assistant-card">
+      <div class="assistant-head">
+        <span class="pill pill-sm">&#127793; Direct Krishi Assistant</span>
+        <h2>What does your farm need today?</h2>
+        <p>Ask a question, share a leaf photo, or speak naturally in your local language to receive verified agricultural guidance.</p>
+      </div>
+
+      <div class="tabs">
+        <span class="chip chip-active" style="padding:8px 16px; font-size:13px; letter-spacing:0.26px; font-weight:600;">&#9999;&#65039; Ask by Text</span>
+        <span class="chip" style="padding:8px 16px; font-size:13px; letter-spacing:0.26px; font-weight:600;">&#128247; Upload Crop Photo</span>
+        <span class="chip" style="padding:8px 16px; font-size:13px; letter-spacing:0.26px; font-weight:600;">&#127908; Speak Your Question</span>
+      </div>
+
+      <div class="textarea-box">
+        <div class="placeholder">Ask anything about your crop (e.g. why are my paddy leaves turning yellow? What fertilizer is needed for flowering stage?)...</div>
+        <div class="textarea-foot">
+          <span class="note">&#128737;&#65039; Agronomist-validated algorithm</span>
+          <a class="btn btn-primary btn-sm" href="#assistant">Get Guidance &rarr;</a>
+        </div>
+      </div>
+
+      <div class="lang-bar">
+        <span class="label">Language:</span>
+        <span class="lang active">English</span>
+        <span class="lang">தமிழ் (Tamil)</span>
+        <span class="lang">తెలుగు (Telugu)</span>
+        <span class="lang">ಕನ್ನಡ (Kannada)</span>
+        <span class="lang">മലയാളം (Malayalam)</span>
+        <span class="lang">हिन्दी (Hindi)</span>
+      </div>
+
+      <div class="queries">
+        <span class="label">Popular queries:</span>
+        <span class="query">Cotton leaf curl</span>
+        <span class="query">Urea dose for paddy</span>
+        <span class="query">Tomato blight symptoms</span>
+        <span class="query">Best spraying time today</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. HOW IT WORKS ===================== -->
+<section>
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Simple Process</div>
+      <h2 class="section-title">Simple guidance. Better farming.</h2>
+      <p class="section-sub">Getting personalized, reliable help for your crop health and farming tasks is easier than ever.</p>
+    </div>
+    <div class="steps">
+      <div class="card step">
+        <div>
+          <div class="step-top">
+            <span class="step-num">01</span>
+            <span class="icon-circle" style="background:rgba(160,243,153,0.5); width:48px; height:48px;">&#128172;</span>
+          </div>
+          <h3>Tell Us About Your Crop</h3>
+          <p>Ask your question, upload a clear photo of the leaf or fruit, or speak directly in your preferred local language.</p>
+        </div>
+        <div class="step-foot">Voice &amp; Camera Input Ready</div>
+      </div>
+      <div class="card step">
+        <div>
+          <div class="step-top">
+            <span class="step-num">02</span>
+            <span class="icon-circle" style="background:rgba(160,243,153,0.5); width:48px; height:48px;">&#129514;</span>
+          </div>
+          <h3>Get Practical Guidance</h3>
+          <p>Understand possible crop nutrient deficiencies, fungal pests, or irrigation issues, and discover what to inspect next.</p>
+        </div>
+        <div class="step-foot">Agronomic Assessment</div>
+      </div>
+      <div class="card step">
+        <div>
+          <div class="step-top">
+            <span class="step-num">03</span>
+            <span class="icon-circle" style="background:rgba(160,243,153,0.5); width:48px; height:48px;">&#127774;</span>
+          </div>
+          <h3>Make Better Decisions</h3>
+          <p>Use hyper-local weather advisory and crop safety windows to plan spraying, irrigation, and harvesting with total confidence.</p>
+        </div>
+        <div class="step-foot">Optimized Crop Yield</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. FARMING FEATURES ===================== -->
+<section class="features" id="features">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Comprehensive Agronomy</div>
+      <h2 class="section-title">Everything your farm needs, in one place.</h2>
+      <p class="section-sub">Built purposefully to tackle the everyday challenges faced in rural agriculture with smart, approachable tools.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="card">
+        <div>
+          <span class="icon-circle">&#129514;</span>
+          <h3 style="margin-top:26px;">Fertilizer Guidance</h3>
+          <p style="margin-top:12px;">Understand which nutrients your crop may need (NPK, micronutrients) and how to apply fertilizer responsibly according to growth stages.</p>
+        </div>
+        <div class="feature-tag">Dosage calculators included &rsaquo;</div>
+      </div>
+      <div class="card">
+        <div>
+          <span class="icon-circle">&#128248;</span>
+          <h3 style="margin-top:26px;">Crop Health Support</h3>
+          <p style="margin-top:12px;">Share crop photos to rapidly pinpoint possible nutrient deficiencies, leaf spot diseases, blights, or viral plant stress.</p>
+        </div>
+        <div class="feature-tag">Photo diagnostic engine &rsaquo;</div>
+      </div>
+      <div class="card">
+        <div>
+          <span class="icon-circle">&#9729;&#65039;</span>
+          <h3 style="margin-top:26px;">Weather-Based Advice</h3>
+          <p style="margin-top:12px;">Check microclimate conditions before planning spraying, pesticide applications, and manual field irrigation routines.</p>
+        </div>
+        <div class="feature-tag">Safe spray window predictor &rsaquo;</div>
+      </div>
+      <div class="card">
+        <div>
+          <span class="icon-circle">&#127897;&#65039;</span>
+          <h3 style="margin-top:26px;">Voice-Based Assistance</h3>
+          <p style="margin-top:12px;">Ask farming questions naturally using your voice instead of typing complicated technical names on small mobile keyboards.</p>
+        </div>
+        <div class="feature-tag">One-tap audio recording &rsaquo;</div>
+      </div>
+      <div class="card">
+        <div>
+          <span class="icon-circle">&#127760;</span>
+          <h3 style="margin-top:26px;">Multilingual Support</h3>
+          <p style="margin-top:12px;">Get all farming guidance, warnings, and audio reads in the regional dialect you are most comfortable speaking with your family.</p>
+        </div>
+        <div class="feature-tag">6 regional languages active &rsaquo;</div>
+      </div>
+      <div class="card">
+        <div>
+          <span class="icon-circle">&#127793;</span>
+          <h3 style="margin-top:26px;">Soil &amp; Irrigation</h3>
+          <p style="margin-top:12px;">Learn about moisture conservation, soil pH health, drainage practices, and efficient drip scheduling for peak season.</p>
+        </div>
+        <div class="feature-tag">Soil moisture tracking &rsaquo;</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5. WEATHER & SPRAYING ===================== -->
+<section>
+  <div class="container weather-section-grid">
+    <div class="weather-left">
+      <span class="pill pill-sm" style="background:rgba(160,243,153,0.7); align-self:flex-start;">&#127774; SMART SPRAYING &amp; PLANNING</span>
+      <h2>Know the weather. Plan your farm.</h2>
+      <p>Weather can make a big difference to fertilizer application, spraying efficiency, and irrigation. FarmGuide helps you understand local weather conditions before making costly farming decisions.</p>
+      <div class="bullets">
+        <div class="bullet"><span class="icon-circle icon-circle-xs">&#127777;&#65039;</span>Check real-time temperature, dew point, and ambient humidity</div>
+        <div class="bullet"><span class="icon-circle icon-circle-xs">&#127783;&#65039;</span>Understand wind speed and rain precipitation windows</div>
+        <div class="bullet"><span class="icon-circle icon-circle-xs">&#128197;</span>Plan farm activities with clear, easy-to-read safety indicators</div>
+      </div>
+      <div style="padding-top:8px;"><a class="btn btn-primary" href="#">Check Farm Weather &rarr;</a></div>
+    </div>
+
+    <div class="weather-dash">
+      <div class="dash-head">
+        <div>
+          <div class="eyebrow">Local Microclimate</div>
+          <h3>Pollachi, Tamil Nadu</h3>
+        </div>
+        <span class="live"><span class="dot" style="width:8px;height:8px;"></span>Live Sensor</span>
+      </div>
+      <div class="temp-row">
+        <div class="temp-main">
+          <div class="temp-icon">&#9925;</div>
+          <div>
+            <b>29&deg;C</b>
+            <span>Partly Cloudy &bull; Feels like 31&deg;C</span>
+          </div>
+        </div>
+        <div class="soil">
+          <div class="k">Ideal Soil Temp</div>
+          <div class="v">24.5&deg;C at 5cm</div>
+        </div>
+      </div>
+      <div class="metrics">
+        <div class="metric"><span class="mi">&#128167;</span><span class="ml">Humidity</span><span class="mv">72%</span></div>
+        <div class="metric"><span class="mi">&#128168;</span><span class="ml">Wind Speed</span><span class="mv">8 km/h</span></div>
+        <div class="metric"><span class="mi">&#127783;&#65039;</span><span class="ml">Rain Chance</span><span class="mv">20%</span></div>
+        <div class="metric"><span class="mi">&#9728;&#65039;</span><span class="ml">UV Index</span><span class="mv">5 Mod</span></div>
+      </div>
+      <div class="safe-banner">
+        <span class="si">&#9989;</span>
+        <div>
+          <h4>Safe For Foliar Spraying (Until 1:30 PM)</h4>
+          <p>Wind speed is low and favorable (8 km/h). Precipitation chance remains below 20% for the next 6 hours. Always check product manufacturer guidelines before spraying.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 6. CROP HEALTH PHOTO ===================== -->
+<section style="background:var(--surface-2);">
+  <div class="container diag-grid">
+    <div class="diag-visual">
+      <div class="ph ph-leaf">Crop photo: export from Figma (node 2:444) and place here</div>
+      <div class="detect-box">
+        <span class="detect-tag">Symptom Detected</span>
+        <span class="detect-label">Edge Discoloration<br>(89%)</span>
+      </div>
+      <div class="overlay diag-bar">
+        <span class="lbl">&#127807; Cotton Leaf Analysis</span>
+        <span class="active-scan">Active Scan</span>
+      </div>
+    </div>
+
+    <div class="diag-copy">
+      <div class="eyebrow eyebrow-left">Visual Diagnostics</div>
+      <h2>Not sure what's happening to your crop?</h2>
+      <p>Sometimes a small change in your plants can raise big questions. Share a clear photo of your crop, stem, or leaves and get guidance on what to check next.</p>
+      <div class="upload-card">
+        <div class="upload-tags">
+          <span class="chip chip-green">&#127811; Leaf Symptoms</span>
+          <span class="chip chip-green">&#127793; Crop Growth</span>
+          <span class="chip chip-green">&#128737;&#65039; Plant Health</span>
+        </div>
+        <div class="upload-actions">
+          <a class="btn btn-primary btn-sm" href="#" style="min-height:48px; padding:14px 24px; font-size:13px;">&#128228; Upload Photo</a>
+          <a class="btn btn-muted" href="#">&#128247; Take Photo with Camera</a>
+        </div>
+        <p class="hint">* Recommended: Take clear photos under bright daylight, capturing both healthy and affected foliage.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 7. MULTILINGUAL VOICE ===================== -->
+<section>
+  <div class="container voice-grid">
+    <div class="voice-copy">
+      <div class="eyebrow eyebrow-left">Vocal Accessibility</div>
+      <h2>Speak your language. Understand your farm.</h2>
+      <p>Farming knowledge should be easy to understand. Ask your questions in the language you know best and get guidance in a familiar way. No complex typing or technical agronomic jargon required.</p>
+      <div class="voice-card">
+        <div class="voice-chips">
+          <span class="lang active" style="background:var(--primary); color:#fff;">தமிழ் (Tamil)</span>
+          <span class="lang" style="background:#fff;">English</span>
+          <span class="lang" style="background:#fff;">తెలుగు (Telugu)</span>
+          <span class="lang" style="background:#fff;">ಕನ್ನಡ (Kannada)</span>
+          <span class="lang" style="background:#fff;">മലയാളം (Malayalam)</span>
+          <span class="lang" style="background:#fff;">हिन्दी (Hindi)</span>
+        </div>
+        <div class="bubble">
+          <div class="mic">&#127897;&#65039;</div>
+          <div>
+            <div class="who">Farmer Voice Query (Pollachi)</div>
+            <div class="q">"விவசாயி: பருத்தி இலைகள் சுருங்குவதற்கு என்ன காரணம்?"</div>
+            <div class="tr">(Translation: What causes cotton leaf curling?)</div>
+          </div>
+        </div>
+        <div class="wave-row">
+          <div class="wave">
+            <i style="height:12px"></i><i style="height:20px"></i><i style="height:8px"></i><i style="height:24px"></i><i style="height:16px"></i><i style="height:12px"></i><i style="height:20px"></i><i style="height:8px"></i>
+          </div>
+          <a class="btn btn-primary btn-sm" href="#" style="padding:6px 16px;">&#127908; Ask by Voice</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="voice-media">
+      <div class="ph ph-farmer">Farmer photo: export from Figma (node 2:514) and place here</div>
+      <div class="grad"></div>
+      <div class="caption">
+        <span class="badge">&#10003; Voice Clarity Verified</span>
+        <h4>Natural Regional Speech</h4>
+        <p>Recognizes agrarian dialects, traditional crop terms, and local village phrasing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 8. GUIDANCE PREVIEW ===================== -->
+<section class="preview">
+  <div class="container preview-wrap">
+    <div class="section-head" style="margin-bottom:0;">
+      <div class="eyebrow">Sample Guidance</div>
+      <h2 class="section-title">Clear answers for real farming questions.</h2>
+      <p class="section-sub">Understand the possible problem in detail and learn exactly what practical steps to take next.</p>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-head">
+        <div class="avatar">&#128100;</div>
+        <div>
+          <div class="qa-meta">Farmer Inquiry <span class="muted">&bull; Cotton Plot &bull; Coimbatore, TN</span></div>
+          <div class="qa-q">"Why are my cotton leaves turning yellow at the edges?"</div>
+        </div>
+      </div>
+
+      <div class="qa-body">
+        <div class="qa-block">
+          <h5>&#128269; What We Noticed</h5>
+          <p>Your crop may be showing symptoms of early nitrogen or magnesium deficiency, or localized stress caused by sucking pests (such as jassids/whiteflies) during vegetative growth.</p>
+        </div>
+        <div class="qa-block">
+          <h5>&#127919; What You Can Do Next</h5>
+          <ul class="qa-list">
+            <li>Check the affected leaves: Are older lower leaves yellowing first (nutrient related) or top new leaves?</li>
+            <li>Compare them with healthy plants nearby in the same furrow to assess if it is isolated or widespread.</li>
+            <li>Turn leaves over and check the underside for tiny nymphs or sticky honeydew secretions.</li>
+            <li>Review your recent irrigation cycles and fertilizer application dates before adding more inputs.</li>
+          </ul>
+        </div>
+        <div class="qa-note">
+          <span>&#9888;&#65039;</span>
+          <div>
+            <h5>Responsible Nutrient Guidance:</h5>
+            <p>Follow recommended split application doses for your specific cotton growth stage. Avoid heavy urea application without balanced potash and phosphorus, and consult a soil health card where possible.</p>
+          </div>
+        </div>
+        <div class="qa-disclaimer"><span>&#8505;&#65039;</span><span>Guidance depends on specific soil conditions, rainfall, and local Krishi Vigyan Kendra (KVK) bulletins.</span></div>
+      </div>
+
+      <div class="qa-footer">
+        <a class="btn btn-primary btn-sm" href="#">Explore More Guidance &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 9. TRUST ===================== -->
+<section>
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Responsible Technology</div>
+      <h2 class="section-title">Guidance you can understand and use.</h2>
+      <p class="section-sub">Every farm is unique. FarmGuide helps you understand your crop and make practical decisions with clarity, avoiding unnecessary expenditures.</p>
+    </div>
+    <div class="trust-grid">
+      <div class="trust-card">
+        <div>
+          <span class="icon-circle icon-circle-sm">&#128203;</span>
+          <h3 style="margin-top:14px;">Practical Advice</h3>
+          <p style="margin-top:6px;">Straightforward action items that are easy to comprehend and immediately verify in your own field.</p>
+        </div>
+        <div class="tag">Field-tested insights</div>
+      </div>
+      <div class="trust-card">
+        <div>
+          <span class="icon-circle icon-circle-sm">&#9729;&#65039;</span>
+          <h3 style="margin-top:14px;">Weather Awareness</h3>
+          <p style="margin-top:6px;">Every activity is synced with local temperature, wind gusts, and rainfall forecasts to prevent product runoff.</p>
+        </div>
+        <div class="tag">Hyperlocal forecasts</div>
+      </div>
+      <div class="trust-card">
+        <div>
+          <span class="icon-circle icon-circle-sm">&#128488;</span>
+          <h3 style="margin-top:14px;">Your Language</h3>
+          <p style="margin-top:6px;">Guidance provided in plain regional phrasing so every family member and worker understands without hesitation.</p>
+        </div>
+        <div class="tag">Regional linguistic models</div>
+      </div>
+      <div class="trust-card">
+        <div>
+          <span class="icon-circle icon-circle-sm">&#9888;&#65039;</span>
+          <h3 style="margin-top:14px;">Responsible Caution</h3>
+          <p style="margin-top:6px;">Clear product label cautions, safety warnings, and reminders to cross-verify with local agricultural officers.</p>
+        </div>
+        <div class="tag">Safety-first agronomy</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 10. FINAL CTA + LEAD FORM ===================== -->
+<section class="cta-final">
+  <div class="cta-inner">
+    <div class="brand-badge">&#127793;</div>
+    <h2>Let's grow better, together.</h2>
+    <p>Start asking questions, understand your crops from leaf to root, and make confident farming decisions with FarmGuide today.</p>
+
+
+    <div class="cta-buttons">
+      <a class="btn btn-cta" href="#features">Get Started Free &rarr;</a>
+      <a class="btn btn-ghost" href="#assistant">&#128488; Ask Your Farm</a>
+    </div>
+    <div class="cta-tagline">Your farm. Your questions. Your guidance.</div>
+  </div>
+</section>
+
+<footer>
+  &copy; FarmGuide. Guidance is advisory; always verify product labels and consult local agricultural officers.
+</footer>
+</main>
+
+<script>
+  // Apps Script Web App endpoint (deployed from Code.gs)
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxWTpjFzH5anTOsZU-e5GP8SW8of44NIhi0cK1xZFFSd5E0clAEUGBxAUsoRZj8-Rsi/exec";
+
+  const form = document.getElementById("leadForm");
+  const submitBtn = document.getElementById("submitBtn");
+  const statusEl = document.getElementById("formStatus");
+
+  const fields = {
+    name: { input: document.getElementById("name"), wrap: document.getElementById("field-name") },
+    currentLocation: { input: document.getElementById("currentLocation"), wrap: document.getElementById("field-location") },
+    phone: { input: document.getElementById("phone"), wrap: document.getElementById("field-phone") }
+  };
+
+  function setStatus(message, type) {
+    statusEl.textContent = message;
+    statusEl.className = "form-status " + (type || "");
+  }
+
+  function validate() {
+    const values = {
+      name: fields.name.input.value.trim(),
+      currentLocation: fields.currentLocation.input.value.trim(),
+      phone: fields.phone.input.value.trim()
+    };
+
+    const checks = {
+      name: values.name.length >= 2,
+      currentLocation: values.currentLocation.length >= 2,
+      phone: /^\+?[0-9\s-]{7,15}$/.test(values.phone)
+    };
+
+    let valid = true;
+    Object.keys(checks).forEach(function (key) {
+      const ok = checks[key];
+      fields[key].wrap.classList.toggle("invalid", !ok);
+      if (!ok) valid = false;
+    });
+
+    return { valid: valid, values: values };
+  }
+
+  function showSuccess() {
+    fields.name.input.value = "";
+    fields.currentLocation.input.value = "";
+    fields.phone.input.value = "";
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Submit \u2192";
+    setStatus("Thank you! Opening FarmGuide...", "ok");
+    document.getElementById("get-started").classList.add("site-hidden");
+    document.getElementById("site").classList.remove("site-hidden");
+    window.scrollTo(0, 0);
+  }
+
+  function showError() {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Submit \u2192";
+    setStatus("Something went wrong. Please check your connection and try again.", "bad");
+  }
+
+  submitBtn.addEventListener("click", function (event) {
+    event.preventDefault();
+    setStatus("", "");
+
+    const result = validate();
+    if (!result.valid) {
+      setStatus("Please fill in all fields correctly.", "bad");
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending...";
+
+    const url = SCRIPT_URL + "?" + new URLSearchParams({
+      name: result.values.name,
+      currentLocation: result.values.currentLocation,
+      phone: result.values.phone
+    });
+
+    fetch(url, { method: "GET", mode: "no-cors" })
+      .then(() => showSuccess())
+      .catch(() => showError());
+  });
+</script>
+
+</body>
+</html>
